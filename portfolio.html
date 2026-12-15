@@ -30,6 +30,8 @@
 .palco{position:relative;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#1a2c45 0%,#0c1624 70%)}
 .palco model-viewer{width:100%;height:min(68vh,560px);min-height:360px;--poster-color:transparent;--progress-bar-color:var(--cyan);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .palco .selo{position:absolute;left:.8rem;top:.8rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;background:rgba(7,13,22,.72);border:1px solid var(--line-2);color:var(--cyan);padding:.3rem .55rem;border-radius:4px;pointer-events:none}
+.diag{position:absolute;right:.8rem;top:.8rem;max-width:70%;font:500 .72rem var(--mono);color:#ffb4a8;background:rgba(7,13,22,.85);border:1px solid #f47272;border-radius:4px;padding:.3rem .5rem;pointer-events:none}
+.carga{position:absolute;right:.8rem;top:.8rem;font:500 .72rem var(--mono);color:var(--muted);background:rgba(7,13,22,.72);border:1px solid var(--line-2);border-radius:4px;padding:.3rem .5rem;pointer-events:none}
 .camadas{position:absolute;left:.8rem;right:.8rem;bottom:.8rem;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
 .camadas button{font:500 .82rem var(--body);color:var(--fg);background:rgba(7,13,22,.78);border:1px solid var(--line-2);border-radius:999px;padding:.45rem .9rem;cursor:pointer;backdrop-filter:blur(6px)}
 .camadas button[aria-pressed="true"]{background:var(--cyan);color:#05121c;border-color:var(--cyan)}
@@ -159,6 +161,10 @@
 customElements.get('model-viewer').meshoptDecoderLocation='assets/portfolio/meshopt_decoder.js';
 document.querySelectorAll('.palco').forEach(function(p){
   var mv=p.querySelector('model-viewer'); var orig={};
+  var carga=document.createElement('span'); carga.className='carga'; carga.textContent='Carregando 3D…'; p.appendChild(carga);
+  mv.addEventListener('progress',function(e){ var v=Math.round((e.detail.totalProgress||0)*100); carga.textContent='Carregando 3D '+v+'%'; });
+  mv.addEventListener('load',function(){ carga.remove(); });
+  mv.addEventListener('error',function(e){ carga.remove(); var d=document.createElement('span'); d.className='diag'; d.textContent='Erro ao abrir o 3D: '+((e.detail&&(e.detail.type+' '+(e.detail.sourceError&&e.detail.sourceError.message||'')))||'desconhecido'); p.appendChild(d); });
   async function aplicar(modo){
     if(!mv.model) return;
     for(const m of mv.model.materials){
