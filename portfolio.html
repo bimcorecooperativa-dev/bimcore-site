@@ -99,9 +99,9 @@
 </div></section>
 <section class="projeto" id="quadra"><div class="wrap projeto-grade">
   <div class="palco">
-    <model-viewer src="assets/portfolio/quadra.glb?v=2" poster="assets/portfolio/quadra.webp?v=2" alt="Modelo 3D: Quadra poliesportiva coberta" camera-controls disable-pan auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg" interaction-prompt="none" shadow-intensity="1" exposure="1.05" environment-image="neutral" loading="lazy" camera-orbit="35deg 66deg 72m" camera-target="0m 0m 1m" min-camera-orbit="auto 5deg 4m" field-of-view="30deg" max-camera-orbit="auto 88deg auto"></model-viewer>
+    <model-viewer src="assets/portfolio/quadra.glb?v=3" poster="assets/portfolio/quadra.webp?v=2" alt="Modelo 3D: Quadra poliesportiva coberta" camera-controls disable-pan auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg" interaction-prompt="none" shadow-intensity="1" exposure="1.05" environment-image="neutral" loading="lazy" camera-orbit="35deg 66deg 72m" camera-target="0m 0m 1m" min-camera-orbit="auto 5deg 4m" field-of-view="30deg" max-camera-orbit="auto 88deg auto"></model-viewer>
     <span class="selo">Esporte · obra pública</span>
-    <div class="camadas"><button type="button" data-ocultar="" aria-pressed="true">Tudo</button><button type="button" data-ocultar="arq" aria-pressed="false">Ver estrutura e esgoto</button></div>
+    <div class="camadas"><button type="button" data-ocultar="" aria-pressed="true">Tudo</button><button type="button" data-modo='{"arq":0.07,"con":0.15}' aria-pressed="false">Ver estrutura, ferragem e esgoto</button></div>
   </div>
   <div>
     <p class="eyebrow">Projeto em BIM</p>
@@ -159,16 +159,16 @@
 customElements.get('model-viewer').meshoptDecoderLocation='assets/portfolio/meshopt_decoder.js';
 document.querySelectorAll('.palco').forEach(function(p){
   var mv=p.querySelector('model-viewer'); var orig={};
-  async function aplicar(pref){
+  async function aplicar(modo){
     if(!mv.model) return;
     for(const m of mv.model.materials){
-      const alvo=m.name.indexOf('arq_')===0||m.name.indexOf('est_')===0? m.name.split('_')[0]:null;
-      if(!alvo) continue;
+      const k=m.name.split('_')[0];
+      if(!(k in modo) && !orig[m.name]) continue;
       try{ if(m.ensureLoaded) await m.ensureLoaded(); }catch(e){ continue; }
       try{
         if(!orig[m.name]) orig[m.name]={c:m.pbrMetallicRoughness.baseColorFactor.slice(),a:m.getAlphaMode()};
         const o=orig[m.name];
-        if(pref && alvo===pref){ const c=o.c.slice(); c[3]=0.07; m.setAlphaMode('BLEND'); m.pbrMetallicRoughness.setBaseColorFactor(c); }
+        if(k in modo){ const c=o.c.slice(); c[3]=modo[k]; m.setAlphaMode('BLEND'); m.pbrMetallicRoughness.setBaseColorFactor(c); }
         else { m.setAlphaMode(o.a); m.pbrMetallicRoughness.setBaseColorFactor(o.c); }
       }catch(e){}
     }
@@ -177,7 +177,7 @@ document.querySelectorAll('.palco').forEach(function(p){
     b.addEventListener('click',function(){
       p.querySelectorAll('.camadas button').forEach(function(x){x.setAttribute('aria-pressed','false')});
       b.setAttribute('aria-pressed','true'); mv.autoRotate=false;
-      if(mv.loaded) aplicar(b.dataset.ocultar); else mv.addEventListener('load',function(){aplicar(b.dataset.ocultar)},{once:true});
+      var modo=b.dataset.modo?JSON.parse(b.dataset.modo):(b.dataset.ocultar?{[b.dataset.ocultar]:0.07}:{}); if(mv.loaded) aplicar(modo); else mv.addEventListener('load',function(){aplicar(modo)},{once:true});
     });
   });
 });
