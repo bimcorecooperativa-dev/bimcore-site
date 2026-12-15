@@ -130,6 +130,22 @@
   </div>
 </div></section>
 
+<section class="projeto" id="as-built"><div class="wrap projeto-grade">
+  <div class="palco" data-inicial="pts">
+    <model-viewer src="assets/portfolio/cag.glb?v=1" poster="assets/portfolio/cag.webp?v=1" alt="Modelo 3D: Central de água gelada, da nuvem de pontos ao modelo BIM" camera-controls disable-pan auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg" interaction-prompt="none" shadow-intensity="1" exposure="1.05" environment-image="neutral" loading="lazy" camera-orbit="35deg 62deg 100m" camera-target="0m 3m 0m" min-camera-orbit="auto 5deg 4m" field-of-view="30deg" max-camera-orbit="auto 88deg 140m"></model-viewer>
+    <span class="selo">As-built · laser scanner</span>
+    <div class="camadas"><button type="button" data-ver="pts" aria-pressed="true">Nuvem de pontos</button><button type="button" data-ver="mod" aria-pressed="false">Modelo BIM</button></div>
+  </div>
+  <div>
+    <p class="eyebrow">Escaneamento a laser + BIM</p>
+    <h2>Central de água gelada: da nuvem de pontos ao modelo</h2>
+    <p class="resumo">Uma edificação existente medida com laser scanner e redesenhada em BIM do jeito que está construída. Primeiro a nuvem de pontos, com tudo o que o scanner viu; depois o modelo, com paredes, pisos, portas e janelas na posição real.</p>
+    <div class="chips"><span>Laser scanner</span><span>Nuvem de pontos</span><span>As-built</span><span>Modelo BIM</span><span>Plantas, cortes e fachadas</span></div>
+    <ul class="decisoes"><li><b>Do térreo até 16,3 m de altura</b><span>Todos os níveis escaneados por dentro e por fora e conferidos com a nuvem.</span></li><li><b>785 m² modelados em 16 ambientes</b><span>Cada parede e cada piso apoiados nos pontos medidos, não em planta antiga.</span></li><li><b>23 portas e 71 janelas</b><span>Cada esquadria colocada na posição em que está na obra.</span></li><li><b>A nuvem registra tudo, o modelo fica com a obra</b><span>Vegetação, equipamentos e até quem passou na hora aparecem nos pontos; no modelo entra só a construção.</span></li></ul>
+    <div class="videos"><figure><video src="assets/portfolio/07.mp4" poster="assets/portfolio/07.jpg" controls playsinline preload="none"></video><figcaption>Central de água gelada</figcaption></figure><figure><video src="assets/portfolio/06.mp4" poster="assets/portfolio/06.jpg" controls playsinline preload="none"></video><figcaption>Da nuvem de pontos ao BIM</figcaption></figure></div>
+  </div>
+</div></section>
+
 
 <div class="wrap"><aside class="chamada">
   <div><h2>Tem uma obra pela frente?</h2><p>Conte o que você precisa. A gente responde pelo WhatsApp e mostra como o projeto em BIM fica para o seu caso.</p></div>
@@ -179,10 +195,15 @@ document.querySelectorAll('.palco').forEach(function(p){
       }catch(e){}
     }
   }
+  function cena(){ var ss=Object.getOwnPropertySymbols(mv); var k=ss.find(function(x){return x.description==='scene'}); return k?mv[k]:null; }
+  function redesenhar(){ var ss=Object.getOwnPropertySymbols(mv); var k=ss.find(function(x){return x.description==='needsRender'}); if(k){try{mv[k]()}catch(e){}} mv.exposure=mv.exposure===1.05?1.051:1.05; }
+  function ver(qual){ try{ var sc=cena(); if(!sc) return; sc.traverse(function(o){ if(o.isPoints){ o.material.size=0.035; o.material.sizeAttenuation=true; o.material.needsUpdate=true; o.visible=(qual!=='mod'); } else if(o.isMesh){ o.visible=(qual!=='pts'); } }); redesenhar(); }catch(e){} }
+  if(p.dataset.inicial){ mv.addEventListener('load',function(){ ver(p.dataset.inicial); }); }
   p.querySelectorAll('.camadas button').forEach(function(b){
     b.addEventListener('click',function(){
       p.querySelectorAll('.camadas button').forEach(function(x){x.setAttribute('aria-pressed','false')});
       b.setAttribute('aria-pressed','true'); mv.autoRotate=false;
+      if(b.dataset.ver){ if(mv.loaded) ver(b.dataset.ver); else mv.addEventListener('load',function(){ver(b.dataset.ver)},{once:true}); return; }
       var modo=b.dataset.modo?JSON.parse(b.dataset.modo):(b.dataset.ocultar?{[b.dataset.ocultar]:0.07}:{}); if(mv.loaded) aplicar(modo); else mv.addEventListener('load',function(){aplicar(modo)},{once:true});
     });
   });
