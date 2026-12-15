@@ -18,6 +18,8 @@
 .menu { display: flex; align-items: center; gap: 1.5rem; }
 .menu a:not(.btn) { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
 .menu a:not(.btn):hover { color: var(--fg); }
+@media (min-width: 1101px) { .menu a:not(.btn) { white-space: nowrap; } }
+@media (min-width: 1101px) and (max-width: 1400px) { .menu { gap: 1.05rem; } .menu a:not(.btn) { font-size: 0.9rem; } }
 .menu-btn { display: none; background: none; border: 1px solid var(--line-2); border-radius: var(--radius); width: 44px; height: 40px; cursor: pointer; position: relative; }
 .menu-btn span[aria-hidden], .menu-btn span[aria-hidden]::before, .menu-btn span[aria-hidden]::after {
   content: ""; position: absolute; left: 11px; right: 11px; height: 2px; background: var(--fg); border-radius: 1px;
@@ -25,7 +27,7 @@
 .menu-btn span[aria-hidden] { top: 19px; }
 .menu-btn span[aria-hidden]::before { top: -6px; left: 0; right: 0; }
 .menu-btn span[aria-hidden]::after { top: 6px; left: 0; right: 0; }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .menu-btn { display: block; }
   .menu {
     position: absolute; left: 0; right: 0; top: 100%;

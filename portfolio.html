@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfólio | BIMCORE</title>
+<meta name="description" content="Projetos da BIMCORE em BIM: veja os modelos em 3D, gire e aproxime cada obra, e entenda as decisões técnicas por trás de cada uma.">
+<meta name="theme-color" content="#070d16">
+<link rel="canonical" href="https://bimcore.com.br/portfolio.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/base.css?v=202611102100">
+<link rel="stylesheet" href="assets/css/site.css?v=202612151530">
+<meta property="og:title" content="Portfólio BIMCORE: projetos em 3D">
+<meta property="og:description" content="Gire e aproxime os modelos BIM dos nossos projetos, direto no celular.">
+<meta property="og:image" content="https://bimcore.com.br/assets/portfolio/quiosque.webp">
+<style>
+.port-hero{padding-block:clamp(2.5rem,6vw,4rem) 1.5rem}
+.port-hero h1{font-size:clamp(2rem,5vw,3rem)}
+.port-hero p.lede{margin-top:.8rem}
+.dica{display:inline-flex;gap:.5rem;align-items:center;margin-top:1.2rem;font-family:var(--mono);font-size:.78rem;color:var(--faint);letter-spacing:.06em}
+.dica svg{flex:none}
+.projeto{padding-block:clamp(2rem,5vw,3.5rem);border-top:1px solid var(--line)}
+.projeto-grade{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(1.2rem,3vw,2.5rem);align-items:start}
+@media (max-width:860px){.projeto-grade{grid-template-columns:minmax(0,1fr)}}
+.palco{position:relative;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#1a2c45 0%,#0c1624 70%)}
+.palco model-viewer{width:100%;height:min(68vh,560px);min-height:360px;--poster-color:transparent;--progress-bar-color:var(--cyan);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.palco .selo{position:absolute;left:.8rem;top:.8rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;background:rgba(7,13,22,.72);border:1px solid var(--line-2);color:var(--cyan);padding:.3rem .55rem;border-radius:4px;pointer-events:none}
+.camadas{position:absolute;left:.8rem;right:.8rem;bottom:.8rem;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+.camadas button{font:500 .82rem var(--body);color:var(--fg);background:rgba(7,13,22,.78);border:1px solid var(--line-2);border-radius:999px;padding:.45rem .9rem;cursor:pointer;backdrop-filter:blur(6px)}
+.camadas button[aria-pressed="true"]{background:var(--cyan);color:#05121c;border-color:var(--cyan)}
+.projeto h2{font-size:clamp(1.5rem,3vw,2rem);margin-top:.3rem}
+.projeto .resumo{color:var(--muted);margin-top:.7rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem}
+.chips span{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;border:1px solid var(--line-2);border-radius:4px;padding:.25rem .5rem;color:var(--muted)}
+.decisoes{list-style:none;margin:1.3rem 0 0;padding:0;display:grid;gap:.9rem}
+.decisoes li{border-left:2px solid var(--cyan);padding-left:.9rem}
+.decisoes b{display:block;font-family:var(--display);font-weight:600}
+.decisoes span{color:var(--muted);font-size:.95rem}
+.videos{display:flex;gap:.8rem;margin-top:1.4rem;flex-wrap:wrap}
+.videos figure{margin:0;width:min(180px,46%)}
+.videos video{width:100%;aspect-ratio:9/16;border-radius:8px;border:1px solid var(--line-2);background:#000;display:block}
+.videos figcaption{font-size:.8rem;color:var(--faint);margin-top:.35rem}
+.chamada{margin-block:clamp(2.5rem,6vw,4rem);padding:clamp(1.4rem,4vw,2.2rem);border:1px solid var(--line-2);border-radius:10px;background:linear-gradient(135deg,rgba(47,107,255,.16),rgba(82,214,244,.06) 60%),var(--panel);display:flex;flex-wrap:wrap;gap:1.2rem;align-items:center;justify-content:space-between}
+.chamada h2{font-size:clamp(1.3rem,3vw,1.7rem)}
+.chamada p{color:var(--muted);margin-top:.4rem;max-width:34rem}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="wrap topo-in">
+    <a class="marca" href="index.html" aria-label="BIMCORE, voltar ao início">
+      <picture><source srcset="assets/img/emblema-sm.webp" type="image/webp"><img src="assets/img/emblema-sm.png" alt="" width="44" height="36"></picture>
+      <span>BIMCORE</span>
+    </a>
+    <nav class="menu" id="menu" aria-label="Seções do site">
+      <a href="institucional.html">A BIMCORE</a>
+      <a href="index.html#atuacao">Atuação</a>
+      <a href="index.html#servicos">Serviços</a>
+      <a href="portfolio.html">Portfólio</a>
+      <a href="index.html#prefeituras">Para prefeituras</a>
+      <a href="institucional.html#licitacoes">Licitações</a>
+      <a href="index.html#contato">Contato</a>
+      <a href="seja-cooperado.html">Seja cooperado</a>
+      <a class="btn btn-ghost btn-sm" href="entrar.html">Área do cooperado</a>
+    </nav>
+    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">
+      <span class="sr-only">Abrir menu</span><span aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+<main id="conteudo">
+<section class="port-hero"><div class="wrap">
+  <p class="eyebrow">Portfólio</p>
+  <h1>Projetos em 3D</h1>
+  <p class="lede">Cada obra aqui foi modelada em BIM, disciplina por disciplina. Gire, aproxime e veja por dentro: é o mesmo modelo usado para compatibilizar, levantar quantitativos e orçar.</p>
+  <p class="dica"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Arraste para girar · pinça ou roda do mouse para aproximar</p>
+</div></section>
+
+<section class="projeto" id="quiosque"><div class="wrap projeto-grade">
+  <div class="palco">
+    <model-viewer src="assets/portfolio/quiosque.glb" poster="assets/portfolio/quiosque.webp" alt="Modelo 3D: Quiosque à beira da lagoa" camera-controls disable-pan auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg" interaction-prompt="none" shadow-intensity="1" exposure="1.05" environment-image="neutral" loading="lazy" camera-orbit="38deg 68deg 55m" camera-target="3.5m 5m 0m" min-camera-orbit="auto 5deg 4m" field-of-view="30deg" max-camera-orbit="auto 88deg auto"></model-viewer>
+    <span class="selo">Comercial · orla</span>
+    <div class="camadas"><button type="button" data-ocultar="" aria-pressed="true">Tudo</button><button type="button" data-ocultar="arq" aria-pressed="false">Ver instalações</button></div>
+  </div>
+  <div>
+    <p class="eyebrow">Projeto em BIM</p>
+    <h2>Quiosque à beira da lagoa</h2>
+    <p class="resumo">Na primeira visita, a estrutura existente estava condenada. O projeto refez a estrutura e desenhou do zero as instalações, pensando no que a obra real ia enfrentar: furto de cabos, falta d'água e a vista da lagoa que não podia ser bloqueada.</p>
+    <div class="chips"><span>Arquitetura</span><span>Estrutura</span><span>Hidrossanitário</span><span>Elétrica</span><span>Compatibilização</span></div>
+    <ul class="decisoes"><li><b>Alimentação em alumínio</b><span>Os cabos de cobre do quiosque vizinho foram furtados uma semana antes. A entrada saiu em alumínio 95 mm², conferida para os cerca de 60 m até o poste.</span></li><li><b>Quadro no ponto mais próximo do poste</b><span>Encurtar o caminho evitou engrossar ainda mais o cabo de entrada.</span></li><li><b>Água sem laje sobre o salão</b><span>Duas cisternas e caixas menores sobre banheiros e cozinha, em vez de uma laje cobrindo todo o restaurante.</span></li><li><b>Ar-condicionado sem cortar a vista</b><span>Um dente no forro de drywall esconde os equipamentos sem diminuir as portas voltadas para a lagoa.</span></li></ul>
+    <div class="videos"><figure><video src="assets/portfolio/14.mp4" poster="assets/portfolio/14.jpg" controls playsinline preload="none"></video><figcaption>A estrutura condenada</figcaption></figure><figure><video src="assets/portfolio/17.mp4" poster="assets/portfolio/17.jpg" controls playsinline preload="none"></video><figcaption>A alimentação elétrica</figcaption></figure></div><p class="hint" style="margin-top:1rem">Arquitetura a partir do levantamento de Vivi Duarte e Karol Luigi.</p>
+  </div>
+</div></section>
+<section class="projeto" id="residencia"><div class="wrap projeto-grade">
+  <div class="palco">
+    <model-viewer src="assets/portfolio/residencia.glb" poster="assets/portfolio/residencia.webp" alt="Modelo 3D: Casa com todas as instalações no modelo" camera-controls disable-pan auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg" interaction-prompt="none" shadow-intensity="1" exposure="1.05" environment-image="neutral" loading="lazy" camera-orbit="35deg 64deg 38m" camera-target="-1m 4m 1.5m" min-camera-orbit="auto 5deg 4m" field-of-view="30deg" max-camera-orbit="auto 88deg auto"></model-viewer>
+    <span class="selo">Residencial · 2 pavimentos</span>
+    <div class="camadas"><button type="button" data-ocultar="" aria-pressed="true">Tudo</button><button type="button" data-ocultar="arq" aria-pressed="false">Ver instalações</button></div>
+  </div>
+  <div>
+    <p class="eyebrow">Projeto em BIM</p>
+    <h2>Casa com todas as instalações no modelo</h2>
+    <p class="resumo">Uma casa de dois pavimentos, da arquitetura às instalações, resolvida inteira no modelo antes de existir. Água fria e quente, esgoto, fossa e filtro, elétrica e padrão de entrada: tudo conferido junto.</p>
+    <div class="chips"><span>Arquitetura</span><span>Água fria e quente</span><span>Esgoto</span><span>Elétrica</span><span>Compatibilização</span><span>Quantitativos</span></div>
+    <ul class="decisoes"><li><b>749 elementos conferidos, 10 conflitos resolvidos</b><span>Os choques entre tubos, eletrodutos e estrutura apareceram na tela, não na obra.</span></li><li><b>17 passagens nas lajes previstas</b><span>Cada furo foi marcado antes da concretagem, sem quebra-quebra depois.</span></li><li><b>Esgoto do pavimento superior sob a laje</b><span>Toda a rede passa por baixo da laje e fica escondida no forro de drywall.</span></li><li><b>Quantitativo direto do modelo</b><span>Materiais saem do próprio modelo, com perda de 10% só no que é comprado em barra ou rolo e cortado.</span></li></ul>
+    <div class="videos"><figure><video src="assets/portfolio/01.mp4" poster="assets/portfolio/01.jpg" controls playsinline preload="none"></video><figcaption>Essa casa ainda não existe</figcaption></figure><figure><video src="assets/portfolio/04.mp4" poster="assets/portfolio/04.jpg" controls playsinline preload="none"></video><figcaption>Percurso virtual</figcaption></figure></div>
+  </div>
+</div></section>
+
+
+<div class="wrap"><aside class="chamada">
+  <div><h2>Tem uma obra pela frente?</h2><p>Conte o que você precisa. A gente responde pelo WhatsApp e mostra como o projeto em BIM fica para o seu caso.</p></div>
+  <a class="btn btn-primary" href="https://wa.me/5522998745742?text=Ol%C3%A1%2C%20vi%20o%20portf%C3%B3lio%20da%20BIMCORE%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento pelo WhatsApp</a>
+</aside></div>
+</main>
+
+<footer class="rodape">
+  <div class="wrap rodape-grade">
+    <div class="marca-rodape">
+      <picture><source srcset="assets/img/emblema-sm.webp" type="image/webp"><img src="assets/img/emblema-sm.png" alt="" width="36" height="30"></picture>
+      <div><b>BIMCORE Cooperativa de Trabalho</b>
+        <span class="num">CNPJ 66.004.522/0001-70</span>
+        <span class="num">NIRE 33.4.0006013-0 · JUCERJA</span>
+        <span>Rua Sambaíba, 33, Pontinha, Araruama/RJ · CEP 28981-775</span></div>
+    </div>
+    <nav aria-label="Institucional"><b>Institucional</b><a href="institucional.html">A BIMCORE</a><a href="institucional.html#licitacoes">Dados para licitação</a><a href="etica.html">Código de Ética e Conduta</a><a href="etica.html#denuncias">Canal de denúncias</a><a href="biblioteca.html">Biblioteca</a><a href="portfolio.html">Portfólio</a><a href="privacidade.html">Política de Privacidade</a></nav>
+    <nav aria-label="Atendimento"><b>Atendimento</b><a href="seja-cooperado.html">Seja cooperado</a><a href="https://wa.me/5522998745742" target="_blank" rel="noopener">WhatsApp (22) 99874-5742</a><a href="mailto:bimcorecooperativa@gmail.com">bimcorecooperativa@gmail.com</a><a href="entrar.html">Área do cooperado</a></nav>
+  </div>
+  <div class="wrap rodape-fim"><span>© 2026 BIMCORE Cooperativa de Trabalho. Todos os direitos reservados.</span></div>
+</footer>
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="assets/js/config.js?v=202611102100"></script>
+<script src="assets/js/api.js?v=202611102100"></script>
+<script src="assets/js/site.js?v=202611102100"></script>
+<script src="assets/portfolio/model-viewer.min.js"></script>
+<script>
+customElements.get('model-viewer').meshoptDecoderLocation='assets/portfolio/meshopt_decoder.js';
+document.querySelectorAll('.palco').forEach(function(p){
+  var mv=p.querySelector('model-viewer'); var orig=null;
+  function aplicar(pref){
+    if(!mv.model) return;
+    var mats=mv.model.materials;
+    if(!orig){orig=mats.map(function(m){return {c:m.pbrMetallicRoughness.baseColorFactor.slice(),a:m.getAlphaMode()}})}
+    mats.forEach(function(m,i){
+      if(pref && m.name.indexOf(pref+'_')===0){ var c=orig[i].c.slice(); c[3]=0.07; m.setAlphaMode('BLEND'); m.pbrMetallicRoughness.setBaseColorFactor(c); }
+      else { m.setAlphaMode(orig[i].a); m.pbrMetallicRoughness.setBaseColorFactor(orig[i].c); }
+    });
+  }
+  p.querySelectorAll('.camadas button').forEach(function(b){
+    b.addEventListener('click',function(){
+      p.querySelectorAll('.camadas button').forEach(function(x){x.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true'); mv.autoRotate=false;
+      if(mv.loaded) aplicar(b.dataset.ocultar); else mv.addEventListener('load',function(){aplicar(b.dataset.ocultar)},{once:true});
+    });
+  });
+});
+</script>
+</body>
+</html>
