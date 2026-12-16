@@ -26,7 +26,10 @@
       { id: "hid", nome: "Projeto de instalações hidráulicas", h: { projetista: 0.06042278, modelador: 0.06042278, senior: 0.0302115, coord: 0.0120846 }, origem: "BIM04 calibrado por Maricá (fator 2,103)" },
       { id: "esg", nome: "Projeto de esgoto e águas pluviais", h: { projetista: 0.04303242, modelador: 0.04303242, senior: 0.02151613, coord: 0.00860642 }, origem: "BIM06 calibrado por Maricá (fator 1,615)" },
       { id: "ele", nome: "Projeto de instalações elétricas", h: { projetista: 0.05786223, modelador: 0.05786223, senior: 0.02893111, coord: 0.01157245 }, origem: "BIM05 calibrado por Maricá (fator 0,495)" },
-      { id: "orc", nome: "Orçamento da obra", h: { projetista: 0.0304, modelador: 0.0025, senior: 0, coord: 0.0051 }, origem: "Fase 5 MCMV revista pelo tempo medido em BIM (UNEMAT, 2018)" }
+      { id: "hvac", nome: "Projeto de climatização (HVAC)", h: { projetista: 0.0634, modelador: 0.0634, senior: 0.01126, coord: 0.016234 }, origem: "BIM09 calibrado por Maricá: R$ 30,17 ÷ R$ 29,41 = fator 1,026" },
+      { id: "aut", nome: "Projeto de automação e segurança", h: { projetista: 0, modelador: 0.175989, senior: 0.035198, coord: 0.013199 }, origem: "BIM11 calibrado por Maricá: R$ 31,47 ÷ R$ 22,11 = fator 1,424 (o arquivo tem a linha de cadista duas vezes e nenhuma de pleno)" },
+      { id: "orc", nome: "Orçamento da obra", h: { projetista: 0.0304, modelador: 0.0025, senior: 0, coord: 0.0051 }, origem: "Fase 5 MCMV revista pelo tempo medido em BIM (UNEMAT, 2018)" },
+      { id: "plan", nome: "Planejamento da obra (cronograma e 4D)", h: { projetista: 0.089054, modelador: 0.0074, senior: 0, coord: 0.014886 }, origem: "Preço da Fase 6 MCMV (R$ 27,00/m²) convertido em horas com a mesma proporção de funções da Fase 5; trocar pela composição analítica da Fase 6" }
     ],
     topo: { funcao: "modelador", escritorio_h_m2: 0.005819, prep_h: 1, drone_h_m2: 0.0000123, iphone_h_m2: 0.00116, proc_h: 1 },
     desloc: { gasolina: 6.99, consumo: 13, deprec_km: 0.25, velocidade: 50 },
@@ -42,7 +45,8 @@
   const mesclar = (b) => { const o = copia(PADRAO); if (!b) return o; ["sm", "softwares_pct"].forEach((k) => { if (b[k] !== undefined) o[k] = b[k]; });
     ["topo", "desloc", "drone"].forEach((k) => { o[k] = { ...o[k], ...(b[k] || {}) }; });
     if (b.funcoes) Object.keys(o.funcoes).forEach((k) => { o.funcoes[k] = { ...o.funcoes[k], ...(b.funcoes[k] || {}) }; });
-    if (Array.isArray(b.servicos) && b.servicos.length) o.servicos = b.servicos; return o; };
+    if (Array.isArray(b.servicos) && b.servicos.length) { const ids = b.servicos.map((x) => x.id); o.servicos = b.servicos.concat(PADRAO.servicos.filter((x) => !ids.includes(x.id)).map(copia)); }
+    return o; };
 
   /* ---------- cálculo ---------- */
   function custos(finPar, v) {
@@ -95,7 +99,7 @@
     const valores = mesclar(base && base.dados && Object.keys(base.dados).length ? base.dados : null);
     const recarregar = () => render(el, ctx);
     const cab = `<div class="pag-cab"><div><p class="eyebrow">Captação</p><h1>Orçamentos de serviços</h1></div>${aba === "lista" ? '<button class="btn btn-primary" id="or-novo">Novo orçamento</button>' : ""}</div>
-      <p class="muted">Preço com os valores da cooperativa: horas de cada função × custo da hora para a cooperativa (valor-hora da tabela + encargos e auxílio-alimentação) × (1 + softwares) ÷ (1 − ${fmt(custos(finPar, valores).op * 100, 1)}% do Custo de Operação e Gestão, que inclui a comissão de 5% das imobiliárias). Não inclui os impostos da nota (PIS, COFINS, ISS).</p>
+      <p class="muted">Preço com os valores da cooperativa: horas de cada função × custo da hora para a cooperativa (valor-hora da tabela + encargos e auxílio-alimentação) × (1 + softwares) ÷ (1 − ${fmt(custos(finPar, valores).op * 100, 1)}% do Custo de Operação e Gestão, que inclui a comissão de 5% das imobiliárias). Cada projeto já inclui, nas horas de sênior e de coordenação, as simulações de desempenho e a coordenação e compatibilização com os outros projetos, como dizem as composições próprias. Não inclui os impostos da nota (PIS, COFINS, ISS).</p>
       <nav class="subabas" role="tablist">${[["lista", "Orçamentos"], ["base", "Valores da cooperativa"]].map(([k, t]) => `<button role="tab" data-aba="${k}" aria-selected="${aba === k}">${t}</button>`).join("")}</nav>`;
     if (aba === "base") { el.innerHTML = cab + htmlBase(valores, finPar, base); ligarAbas(el, recarregar); ligarBase(el, valores, recarregar); return; }
     const lista = await API.orcamentos.listar();
