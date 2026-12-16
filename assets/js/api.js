@@ -392,6 +392,20 @@
           return espera((s.producao_historico || []).filter((x) => ve || x.cooperado_id === u.id).map((x) => ({ ...x, cooperado_nome: nomePessoa(s, x.cooperado_id) })).sort((a, b) => b.em.localeCompare(a.em)));
         }
       },
+      orcamentos: {
+        _s(s) { s.orc = s.orc || { base: null, lista: [] }; return s.orc; },
+        _c(u) { if (!(u.status === "ativo" && u.papel === "coordenacao")) falha("permission denied"); },
+        async base() { const s = ler(); this._c(exigir(s)); const b = this._s(s).base; return espera(b ? JSON.parse(JSON.stringify(b)) : null); },
+        async salvarBase(dados) { const s = ler(); const u = exigir(s); this._c(u); this._s(s).base = { id: 1, dados, atualizado_em: new Date().toISOString() }; gravar(s); return espera(true); },
+        async listar() { const s = ler(); this._c(exigir(s)); return espera(JSON.parse(JSON.stringify(this._s(s).lista)).sort((a, b) => b.atualizado_em.localeCompare(a.atualizado_em))); },
+        async salvar(o) {
+          const s = ler(); const u = exigir(s); this._c(u); const L = this._s(s).lista; const agora = new Date().toISOString();
+          let x = o.id ? L.find((y) => y.id === o.id) : null;
+          if (x) Object.assign(x, o, { atualizado_em: agora }); else { x = { ...o, id: novoId(), criado_por: u.id, criado_em: agora, atualizado_em: agora }; L.push(x); }
+          gravar(s); return espera(JSON.parse(JSON.stringify(x)));
+        },
+        async excluir(id) { const s = ler(); this._c(exigir(s)); const O = this._s(s); O.lista = O.lista.filter((x) => x.id !== id); gravar(s); return espera(true); }
+      },
       propostas: {
         _s(s) { s.prop = s.prop || { propostas: [], apoios: [], comentarios: [] }; return s.prop; },
         _g(u) { return u.status === "ativo" && (u.papel === "coordenacao" || u.conselho_fiscal); },
@@ -1595,6 +1609,17 @@
           const nome = {}; ps.forEach((p) => { nome[p.id] = p.nome; });
           return rows.map((r) => ({ ...r, cooperado_nome: nome[r.cooperado_id] || "—" }));
         }
+      },
+      orcamentos: {
+        async base() { const r = await sb.from("orc_base").select("*").eq("id", 1).maybeSingle(); return r.error ? null : r.data; },
+        async salvarBase(dados) { ok(await sb.from("orc_base").upsert({ id: 1, dados, atualizado_em: new Date().toISOString() })); return true; },
+        async listar() { return ok(await sb.from("orcamentos").select("*").order("atualizado_em", { ascending: false })); },
+        async salvar(o) {
+          const d = { cliente: o.cliente, local_obra: o.local_obra || null, status: o.status || "rascunho", dados: o.dados, total: o.total, atualizado_em: new Date().toISOString() };
+          const r = o.id ? await sb.from("orcamentos").update(d).eq("id", o.id).select().single() : await sb.from("orcamentos").insert(d).select().single();
+          return ok(r);
+        },
+        async excluir(id) { ok(await sb.from("orcamentos").delete().eq("id", id)); return true; }
       },
       propostas: {
         async quadro() { const r = await sb.rpc("quadro_social"); return r.error ? 0 : Number(r.data); },

@@ -31,6 +31,7 @@
 
   const paginas = {
     programa: window.Programa.coordenacao,
+    orcamentos: window.Orcamentos,
     visao: {
       titulo: "Visão geral",
       async render(el) {
@@ -606,6 +607,7 @@
       "visao",
       { id: "quadro", titulo: "Quadro social", itens: ["cooperados", "solicitacoes", "livro", "enquadramento"] },
       { id: "producao-g", titulo: "Produção", itens: ["projetos", "producao", "igcc", "programa"] },
+      { id: "captacao", titulo: "Captação", itens: ["orcamentos"] },
       { id: "financas", titulo: "Financeiro", itens: ["financeiro", "notificacoes"] },
       "conselho",
       { id: "comunicacao", titulo: "Comunicação", itens: ["comunicados", "mensagens", "documentos"] },
