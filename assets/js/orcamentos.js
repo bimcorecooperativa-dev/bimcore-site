@@ -28,7 +28,7 @@
       { id: "ele", nome: "Projeto de instalações elétricas", h: { projetista: 0.05786223, modelador: 0.05786223, senior: 0.02893111, coord: 0.01157245 }, origem: "BIM05 calibrado por Maricá (fator 0,495)" },
       { id: "orc", nome: "Orçamento da obra", h: { projetista: 0.0304, modelador: 0.0025, senior: 0, coord: 0.0051 }, origem: "Fase 5 MCMV revista pelo tempo medido em BIM (UNEMAT, 2018)" }
     ],
-    topo: { funcao: "modelador", escritorio_h_m2: 0.005819, prep_h: 1, drone_h_m2: 0.0000123, iphone_h_m2: null, proc_h: 1 },
+    topo: { funcao: "modelador", escritorio_h_m2: 0.005819, prep_h: 1, drone_h_m2: 0.0000123, iphone_h_m2: 0.00116, proc_h: 1 },
     desloc: { gasolina: 6.99, consumo: 13, deprec_km: 0.25, velocidade: 50 },
     drone: { preco: 8999, vida_anos: 3, levantamentos_ano: 24 }
   };
@@ -64,12 +64,23 @@
     const tf = v.topo.funcao || "modelador", avisos = [];
     if (d.topo_escritorio) { const h = Number(v.topo.escritorio_h_m2 || 0) * T; linhas.push({ nome: "Levantamento topográfico: modelagem do terreno no escritório", det: `${fmt(T, 2)} m² de terreno`, horas: h, desp: 0, preco: preco({ [tf]: h }) }); }
     if (d.topo_campo === "drone" || d.topo_campo === "iphone") {
-      const n = Math.max(1, Number(d.visitas_campo || 1)), taxa = d.topo_campo === "drone" ? v.topo.drone_h_m2 : v.topo.iphone_h_m2;
-      if (taxa == null || taxa === "") avisos.push("Informe o tempo de varredura com o iPhone por m² (Valores deste orçamento). Até lá, a varredura entra com zero hora.");
-      const h = n * (viagemH + Number(v.topo.prep_h || 0) + Number(v.topo.proc_h || 0)) + Number(taxa || 0) * T;
-      const drone = d.topo_campo === "drone" ? n * Number(v.drone.preco || 0) / Math.max(1, Number(v.drone.vida_anos || 1) * Number(v.drone.levantamentos_ano || 1)) : 0;
-      const desp = n * viagemR + drone;
-      linhas.push({ nome: `Levantamento de campo com ${d.topo_campo === "drone" ? "drone" : "iPhone com LiDAR"}`, det: `${n} ida(s) ao local · viagem, preparação, ${d.topo_campo === "drone" ? "voo" : "varredura"} e processamento${drone ? ` · desgaste do drone ${moeda(drone)}` : ""}`, horas: h, desp, preco: preco({ [tf]: h }) + desp / (1 - op) });
+      /* O iPhone é menos eficiente que o drone: o cliente nunca paga mais por isso.
+         O preço com drone é o teto; o que passar dele fica por conta da cooperativa. */
+      const n = Math.max(1, Number(d.visitas_campo || 1));
+      const campo = (eq) => {
+        const taxa = eq === "drone" ? v.topo.drone_h_m2 : v.topo.iphone_h_m2;
+        const h = n * (viagemH + Number(v.topo.prep_h || 0) + Number(v.topo.proc_h || 0)) + Number(taxa || 0) * T;
+        const drone = eq === "drone" ? n * Number(v.drone.preco || 0) / Math.max(1, Number(v.drone.vida_anos || 1) * Number(v.drone.levantamentos_ano || 1)) : 0;
+        const desp = n * viagemR + drone;
+        return { h, drone, desp, preco: preco({ [tf]: h }) + desp / (1 - op), semTaxa: taxa == null || taxa === "" };
+      };
+      const dr = campo("drone");
+      if (d.topo_campo === "drone") linhas.push({ nome: "Levantamento de campo com drone", det: `${n} ida(s) ao local · viagem, preparação, voo e processamento · desgaste do drone ${moeda(dr.drone)}`, horas: dr.h, desp: dr.desp, preco: dr.preco });
+      else {
+        const ip = campo("iphone"); if (ip.semTaxa) avisos.push("Informe o tempo de varredura com o iPhone por m² (Valores deste orçamento). Até lá, a varredura entra com zero hora.");
+        const teto = Math.min(ip.preco, dr.preco), absorve = ip.preco - teto;
+        linhas.push({ nome: "Levantamento de campo com iPhone com LiDAR", det: `${n} ida(s) ao local · viagem, preparação, varredura e processamento${absorve > 0.005 ? ` · limitado ao preço com drone; a cooperativa absorve ${moeda(absorve)}` : ""}`, horas: ip.h, desp: ip.desp, preco: teto, absorve });
+      }
     }
     const nr = Number(d.reunioes || 0);
     if (nr > 0) { const h = nr * (viagemH + Number(d.reuniao_h || 0)), desp = nr * viagemR, f = d.reuniao_funcao || "coord";
@@ -123,7 +134,7 @@
         ${campo(pre + "tesc", "Topografia no escritório (h por m² de terreno)", v.topo.escritorio_h_m2, "Casa Bianca: cerca de 6 h para 1.031 m²")}
         ${campo(pre + "tprep", "Preparação no local (h por ida)", v.topo.prep_h, "Estimativa: trocar pelo tempo medido no primeiro levantamento")}
         ${campo(pre + "tdro", "Voo do drone (h por m² de terreno)", v.topo.drone_h_m2, "Manaus: voo de 9 min para 12.223 m²")}
-        ${campo(pre + "tiph", "Varredura com iPhone (h por m² de terreno)", v.topo.iphone_h_m2, "Ainda sem medição: medir no primeiro levantamento")}
+        ${campo(pre + "tiph", "Varredura com iPhone (h por m² de terreno)", v.topo.iphone_h_m2, "Treccani et al. (ISPRS, 2024): rua de 72 × 4 m em até 20 min; trocar pelo tempo medido. O preço nunca passa do preço com drone")}
         ${campo(pre + "tproc", "Processamento da nuvem (h por levantamento)", v.topo.proc_h, "Manaus: cerca de 1 h")}
       </div>`;
   }
